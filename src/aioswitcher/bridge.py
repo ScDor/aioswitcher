@@ -151,6 +151,12 @@ def _parse_device_from_datagram(
         logger.debug(
             "received datagram from %s: %s", ip_address, _redacted_hex(datagram)
         )
+        # OnWall broadcasts use model 0321 at the standard device type offset.
+        if len(datagram) == 170 and datagram[74:76] == b"\x03\x21":
+            logger.debug(
+                "Ignoring unsupported Switcher OnWall (0321) from %s", ip_address
+            )
+            return
     parser = DatagramParser(datagram)
     if not parser.is_switcher_originator():
         logger.debug("received datagram from an unknown source")

@@ -219,6 +219,18 @@ def test_a_switcher_datagram_is_logged_raw_at_debug_level(
 
 
 @patch("logging.Logger.debug")
+def test_onwall_is_identified_without_creating_a_device(mock_debug, mock_callback):
+    datagram = bytearray(170)
+    datagram[:4] = bytes.fromhex("fef0aa00")
+    datagram[74:76] = bytes.fromhex("0321")
+    _parse_device_from_datagram(mock_callback, bytes(datagram), "192.168.1.33")
+    mock_debug.assert_called_with(
+        "Ignoring unsupported Switcher OnWall (0321) from %s", "192.168.1.33"
+    )
+    mock_callback.assert_not_called()
+
+
+@patch("logging.Logger.debug")
 def test_a_switcher_datagram_of_unknown_length_is_logged_raw(mock_debug, mock_callback):
     sut_datagram = b"\xfe\xf0" + b"\x00" * 98
     _parse_device_from_datagram(mock_callback, sut_datagram, "192.168.1.33")
